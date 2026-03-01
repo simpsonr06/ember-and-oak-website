@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ember & Oak | Luxury Wood-Fire Grill</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-darker: #0a0a0a;
+            --primary-amber: #ff8c00;
+            --primary-gold: #d4af37;
+            --text-light: #f4f4f4;
+            --text-muted: #aaaaaa;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .serif {
+            font-family: var(--font-serif);
+        }
+
+        /* Canvas Particle Background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Magnetic Button */
+        .magnetic-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 14px 32px;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+            font-family: var(--font-sans);
+            font-weight: 400;
+            font-size: 0.9rem;
+        }
+
+        .magnetic-btn.primary {
+            border: 1px solid var(--primary-amber);
+            color: var(--text-light);
+            box-shadow: 0 0 15px rgba(255, 140, 0, 0.2);
+        }
+
+        .magnetic-btn.primary:hover {
+            box-shadow: 0 0 25px rgba(255, 140, 0, 0.6), inset 0 0 10px rgba(255, 140, 0, 0.4);
+            color: var(--primary-amber);
+        }
+
+        .magnetic-btn.secondary {
+            border: 1px solid var(--glass-border);
+            color: var(--text-light);
+            background: var(--glass-bg);
+        }
+
+        .magnetic-btn.secondary:hover {
+            border-color: var(--primary-gold);
+            color: var(--primary-gold);
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        nav.scrolled {
+            background: rgba(18, 18, 18, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 15px 5%;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            letter-spacing: 3px;
+            font-weight: 700;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--primary-amber);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-gold);
+        }
+
+        /* Typography */
+        .section-title {
+            font-size: 3.5rem;
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--text-light);
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--primary-gold);
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 60px;
+            font-weight: 300;
+        }
+
+        /* Layout */
+        section {
+            padding: 120px 5%;
+            position: relative;
+        }
+
+        /* 1. Hero Section */
+        #hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            padding: 0 20px;
+        }
+
+        #hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255, 140, 0, 0.05) 0%, transparent 60%);
+            z-index: -1;
+        }
+
+        .hero-content {
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-title {
+            font-size: clamp(4rem, 8vw, 8rem);
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .hero-tagline {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            color: var(--primary-gold);
+            font-style: italic;
+            margin-bottom: 50px;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Float Animation */
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        /* 2. About Us */
+        #about {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .about-card {
+            max-width: 900px;
+            padding: 80px 60px;
+            text-align: center;
+            position: relative;
+        }
+
+        .about-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-top: 30px;
+        }
+
+        .floating-shape {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-amber) 0%, transparent 70%);
+            filter: blur(20px);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .shape-1 {
+            top: -20px;
+            left: -20px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .shape-2 {
+            bottom: -30px;
+            right: 20px;
+            animation: float 7s ease-in-out infinite reverse;
+        }
+
+        /* 3. Signature Dishes */
+        .dishes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+
+        .dish-card {
+            height: 400px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            transition: var(--transition);
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+
+        .dish-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            z-index: 1;
+        }
+
+        .dish-bg {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(50%);
+            transition: var(--transition);
+            z-index: 0;
+        }
+
+        .dish-card:hover .dish-bg {
+            filter: grayscale(0%);
+            transform: scale(1.05);
+        }
+
+        .dish-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 140, 0, 0.2);
+        }
+
+        .dish-content {
+            position: relative;
+            z-index: 2;
+            transform: translateZ(30px);
+        }
+
+        .dish-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .dish-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .dish-price {
+            color: var(--primary-gold);
+            font-size: 1.2rem;
+            font-family: var(--font-serif);
+        }
+
+        /* 4. Menu Preview */
+        .menu-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .menu-cat {
+            transition: transform 0.5s ease;
+            cursor: pointer;
+        }
+
+        .menu-cat:hover {
+            transform: translateY(-10px);
+        }
+
+        .menu-cat-title {
+            font-size: 2rem;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            color: var(--primary-gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .menu-item {
+            margin-bottom: 25px;
+        }
+
+        .menu-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            align-items: baseline;
+        }
+
+        .menu-item-name {
+            font-size: 1.2rem;
+        }
+
+        .menu-item-price {
+            color: var(--primary-gold);
+            font-family: var(--font-serif);
+        }
+
+        .menu-item-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* 5. Testimonials */
+        #testimonials {
+            background: var(--bg-darker);
+            position: relative;
+        }
+
+        .testi-slider {
+            max-width: 800px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .testi-track {
+            display: flex;
+            transition: transform 0.8s ease;
+        }
+
+        .testi-card {
+            min-width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .testi-text {
+            font-size: 1.4rem;
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--text-light);
+        }
+
+        .testi-author {
+            color: var(--primary-amber);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .slider-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--glass-border);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .dot.active {
+            background: var(--primary-gold);
+            transform: scale(1.3);
+        }
+
+        /* 6. Reservation */
+        #reservation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .res-form {
+            max-width: 700px;
+            width: 100%;
+            padding: 60px;
+            position: relative;
+            z-index: 10;
+            background: var(--bg-darker);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .input-group input,
+        .input-group select {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--glass-border);
+            padding: 10px 0;
+            color: #fff;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-bottom-color: var(--primary-amber);
+        }
+
+        select option {
+            background: var(--bg-darker);
+            color: #fff;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.1rem;
+            background: transparent;
+            border: 1px solid var(--primary-amber);
+            color: var(--text-light);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .submit-btn:hover {
+            background: rgba(255, 140, 0, 0.1);
+            box-shadow: 0 0 20px rgba(255, 140, 0, 0.3);
+            color: var(--primary-amber);
+        }
+
+        @media (max-width: 768px) {
+
+            .form-grid,
+            .menu-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        /* 7. Footer */
+        footer {
+            background: #050505;
+            padding: 80px 5% 40px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto 60px;
+        }
+
+        .footer-col h4 {
+            font-size: 1.2rem;
+            color: var(--primary-gold);
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        .footer-col p,
+        .footer-col a {
+            color: var(--text-muted);
+            line-height: 1.8;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .footer-col a:hover {
+            color: #fff;
+        }
+
+        .socials {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .social-icon:hover {
+            border-color: var(--primary-amber);
+            color: var(--primary-amber);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <nav id="navbar">
+        <a href="#" class="logo serif">EMBER <span>&</span> OAK</a>
+        <div class="nav-links">
+            <a href="#about">Story</a>
+            <a href="#dishes">Signatures</a>
+            <a href="#menu">Menu</a>
+            <a href="#reservation">Reservations</a>
+        </div>
+    </nav>
+
+    <main>
+        <section id="hero">
+            <div class="hero-content">
+                <h1 class="hero-title">EMBER & OAK</h1>
+                <p class="hero-tagline">Fire. Flavor. Experience.</p>
+                <div class="hero-btns">
+                    <a href="#reservation" class="magnetic-btn primary">Reserve a Table</a>
+                    <a href="#menu" class="magnetic-btn secondary">View Menu</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="about-card glass-card reveal">
+                <div class="floating-shape shape-1"></div>
+                <div class="floating-shape shape-2"></div>
+                <h2 class="section-title">A Symphony of Smoke</h2>
+                <h3 class="section-subtitle">Our Philosophy</h3>
+                <p class="about-text">
+                    At Ember & Oak, we believe that cooking with fire is more than a technique—it is an ancient art
+                    form.
+                    Nestled in the heart of the city, our luxury wood-fire grill brings together locally-sourced,
+                    premium ingredients
+                    and the elemental pureness of open flames. Every cut of meat, every ember-roasted vegetable, and
+                    every handcrafted
+                    cocktail is designed to awaken the senses and deliver a deeply cinematic culinary experience.
+                </p>
+            </div>
+        </section>
+
+        <section id="dishes">
+            <h2 class="section-title reveal">Signatures</h2>
+            <h3 class="section-subtitle reveal">From the Hearth</h3>
+
+            <div class="dishes-grid">
+                <!-- Dish 1 -->
+                <div class="dish-card glass-card reveal tilt-card">
+                    <div class="dish-bg"
+                        style="background-image: url('https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
+                    </div>
+                    <div class="dish-content">
+                        <h4 class="dish-title serif">Wood-Fired Ribeye</h4>
+                        <p class="dish-desc">45-day dry-aged, smoked bone marrow butter, blistered vine tomatoes.</p>
+                        <span class="dish-price">$85</span>
+                    </div>
+                </div>
+                <!-- Dish 2 -->
+                <div class="dish-card glass-card reveal tilt-card" style="transition-delay: 0.1s;">
+                    <div class="dish-bg"
+                        style="background-image: url('https://images.unsplash.com/photo-1603569283847-aa295f0d016a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
+                    </div>
+                    <div class="dish-content">
+                        <h4 class="dish-title serif">Smoked Lamb Chops</h4>
+                        <p class="dish-desc">Oak smoked, pistachio crust, mint-infused demi-glace.</p>
+                        <span class="dish-price">$62</span>
+                    </div>
+                </div>
+                <!-- Dish 3 -->
+                <div class="dish-card glass-card reveal tilt-card" style="transition-delay: 0.2s;">
+                    <div class="dish-bg"
+                        style="background-image: url('https://images.unsplash.com/photo-1626200926620-802c611fcf01?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
+                    </div>
+                    <div class="dish-content">
+                        <h4 class="dish-title serif">Truffle Mushroom Risotto</h4>
+                        <p class="dish-desc">Arborio, wild foraged mushrooms, shaved black truffle, aged parmesan.</p>
+                        <span class="dish-price">$48</span>
+                    </div>
+                </div>
+                <!-- Dish 4 -->
+                <div class="dish-card glass-card reveal tilt-card" style="transition-delay: 0.3s;">
+                    <div class="dish-bg"
+                        style="background-image: url('https://images.unsplash.com/photo-1485921325833-c519f76c4927?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
+                    </div>
+                    <div class="dish-content">
+                        <h4 class="dish-title serif">Charcoal Grilled Salmon</h4>
+                        <p class="dish-desc">Wild-caught, cedar plank smoked, charred asparagus, lemon butter.</p>
+                        <span class="dish-price">$54</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="menu">
+            <h2 class="section-title reveal">The Menu</h2>
+            <h3 class="section-subtitle reveal">Curated Selections</h3>
+
+            <div class="menu-container">
+                <div class="menu-col">
+                    <div class="menu-cat glass-card reveal" style="padding: 40px;">
+                        <h4 class="menu-cat-title serif">Starters <span>~</span></h4>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">Charred Octopus</span>
+                                <span class="menu-item-price">$24</span>
+                            </div>
+                            <p class="menu-item-desc">Romesco, fingerling potatoes, smoked paprika oil.</p>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">Wagyu Beef Tartare</span>
+                                <span class="menu-item-price">$28</span>
+                            </div>
+                            <p class="menu-item-desc">Quail egg, truffled dijon, grilled sourdough.</p>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">Wood-Roasted Oysters</span>
+                                <span class="menu-item-price">$26</span>
+                            </div>
+                            <p class="menu-item-desc">Garlic herb butter, pancetta crisp, parmesan.</p>
+                        </div>
+                    </div>
+
+                    <div class="menu-cat glass-card reveal"
+                        style="padding: 40px; margin-top: 40px; transition-delay: 0.2s;">
+                        <h4 class="menu-cat-title serif">Desserts <span>~</span></h4>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">Smoked Vanilla Bean Panna Cotta</span>
+                                <span class="menu-item-price">$16</span>
+                            </div>
+                            <p class="menu-item-desc">Burnt honey, honeycomb crunch.</p>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">Dark Chocolate Lava Cake</span>
+                                <span class="menu-item-price">$18</span>
+                            </div>
+                            <p class="menu-item-desc">Ember-roasted berries, espresso gelato.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-col">
+                    <div class="menu-cat glass-card reveal" style="padding: 40px; transition-delay: 0.1s;">
+                        <h4 class="menu-cat-title serif">Main Course <span>~</span></h4>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">Tomahawk Steak for Two</span>
+                                <span class="menu-item-price">$165</span>
+                            </div>
+                            <p class="menu-item-desc">32oz prime bone-in, smoked sea salt, trio of sauces.</p>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">Diver Scallops</span>
+                                <span class="menu-item-price">$48</span>
+                            </div>
+                            <p class="menu-item-desc">Cauliflower purée, brown butter caper sauce.</p>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">Berkshire Pork Chop</span>
+                                <span class="menu-item-price">$44</span>
+                            </div>
+                            <p class="menu-item-desc">Applewood smoked, bourbon peach glaze, charred greens.</p>
+                        </div>
+                    </div>
+
+                    <div class="menu-cat glass-card reveal"
+                        style="padding: 40px; margin-top: 40px; transition-delay: 0.3s;">
+                        <h4 class="menu-cat-title serif">Signature Drinks <span>~</span></h4>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">The Smoked Old Fashioned</span>
+                                <span class="menu-item-price">$22</span>
+                            </div>
+                            <p class="menu-item-desc">Rye whiskey, hickory smoke, maple bite, orange peel.</p>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name serif">Amber Glow</span>
+                                <span class="menu-item-price">$19</span>
+                            </div>
+                            <p class="menu-item-desc">Mezcal, passionfruit, chili liqueur, lime.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="testimonials">
+            <div class="testi-slider reveal">
+                <div class="testi-track" id="testiTrack">
+                    <div class="testi-card glass-card">
+                        <p class="testi-text serif">"An unparalleled dining experience. The flavor depth achieved with
+                            their wood-fire grill is truly remarkable. The ambiance is beautifully cinematic."</p>
+                        <p class="testi-author">— The Culinary Times</p>
+                    </div>
+                    <div class="testi-card glass-card">
+                        <p class="testi-text serif">"From the magnetic atmosphere to the impeccably smoked meats, Ember
+                            & Oak sets a new standard for modern luxury dining in the city."</p>
+                        <p class="testi-author">— Sarah Jenkins, Local Gastronome</p>
+                    </div>
+                    <div class="testi-card glass-card">
+                        <p class="testi-text serif">"The Smoked Old Fashioned paired with the Ribeye is a revelation.
+                            Every detail, from the decor to the service, is polished to perfection."</p>
+                        <p class="testi-author">— Michael T., VIP Guest</p>
+                    </div>
+                </div>
+                <div class="slider-dots">
+                    <div class="dot active" onclick="goToSlide(0)"></div>
+                    <div class="dot" onclick="goToSlide(1)"></div>
+                    <div class="dot" onclick="goToSlide(2)"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="reservation">
+            <div class="res-form glass-card reveal">
+                <h2 class="section-title">Reserve a Table</h2>
+                <h3 class="section-subtitle">Join us around the fire</h3>
+
+                <form
+                    onsubmit="event.preventDefault(); alert('Reservation submitted successfully! We will see you soon.');">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Name</label>
+                            <input type="text" required placeholder="John Doe">
+                        </div>
+                        <div class="input-group">
+                            <label>Email</label>
+                            <input type="email" required placeholder="john@example.com">
+                        </div>
+                        <div class="input-group">
+                            <label>Phone</label>
+                            <input type="tel" required placeholder="(555) 123-4567">
+                        </div>
+                        <div class="input-group">
+                            <label>Guests</label>
+                            <select required>
+                                <option value="1">1 Person</option>
+                                <option value="2" selected>2 People</option>
+                                <option value="3">3 People</option>
+                                <option value="4">4 People</option>
+                                <option value="5">5 People</option>
+                                <option value="6">6+ People</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Date</label>
+                            <input type="date" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Time</label>
+                            <input type="time" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn magnetic-btn">Confirm Booking</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4 class="serif">EMBER & OAK</h4>
+                <p>A luxury wood-fire grill experience.<br>Taste the elements.</p>
+                <div class="socials">
+                    <a href="#" class="social-icon">In</a>
+                    <a href="#" class="social-icon">Fb</a>
+                    <a href="#" class="social-icon">Tw</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4 class="serif">Location</h4>
+                <p>1280 Hearthstone Boulevard<br>Downtown Metro District<br>NY 10012</p>
+            </div>
+            <div class="footer-col">
+                <h4 class="serif">Hours</h4>
+                <p>Mon - Thu: 5pm - 10pm<br>Fri - Sat: 5pm - 11pm<br>Sun: 4pm - 9pm</p>
+            </div>
+            <div class="footer-col">
+                <h4 class="serif">Contact</h4>
+                <p>reservations@emberandoak.com<br>+1 (555) 867-5309</p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2026 Ember & Oak Restaurant. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Particle System (Smoke / Embers)
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = (Math.random() - 0.5) * 1;
+                this.speedY = Math.random() * -1.5 - 0.5;
+                this.life = 0;
+                this.maxLife = Math.random() * 300 + 100;
+                // Ember color or dark smoke color
+                this.isEmber = Math.random() > 0.8;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life++;
+                if (this.y < 0 || this.life > this.maxLife) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                    this.life = 0;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                const opacity = 1 - (this.life / this.maxLife);
+                if (this.isEmber) {
+                    ctx.fillStyle = `rgba(255, 140, 0, ${opacity * 0.8})`;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = "rgba(255, 140, 0, 1)";
+                } else {
+                    ctx.fillStyle = `rgba(50, 50, 50, ${opacity * 0.3})`;
+                    ctx.shadowBlur = 0;
+                }
+                ctx.fill();
+            }
+        }
+        function initParticles() {
+            for (let i = 0; i < 70; i++) particlesArray.push(new Particle());
+        }
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        initParticles();
+        animateParticles();
+
+        // 2. Magnetic Buttons Effect
+        const magneticBtns = document.querySelectorAll('.magnetic-btn');
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = `translate(0px, 0px)`;
+            });
+        });
+
+        // 3. Scroll Reveal & Navbar
+        const reveals = document.querySelectorAll('.reveal');
+        const navbar = document.getElementById('navbar');
+
+        function checkScroll() {
+            // Navbar
+            if (window.scrollY > 50) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+
+            // Reveals
+            const windowHeight = window.innerHeight;
+            reveals.forEach(reveal => {
+                const elementTop = reveal.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    reveal.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('scroll', checkScroll);
+        checkScroll(); // Initial check
+
+        // 4. Parallax Background & 3D Tilt for Dish Cards
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        tiltCards.forEach(card => {
+            const bg = card.querySelector('.dish-bg');
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const xPct = x / rect.width - 0.5;
+                const yPct = y / rect.height - 0.5;
+
+                card.style.transform = `perspective(1000px) rotateY(${xPct * 10}deg) rotateX(${-yPct * 10}deg)`;
+
+                // Parallax the background image slightly
+                if (bg) bg.style.transform = `scale(1.1) translate(${xPct * -10}px, ${yPct * -10}px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateY(0deg) rotateX(0deg)`;
+                if (bg) bg.style.transform = `scale(1) translate(0, 0)`;
+            });
+        });
+
+        // 5. Hero Parallax
+        const heroContent = document.querySelector('.hero-content');
+        window.addEventListener('scroll', () => {
+            const scroll = window.scrollY;
+            if (scroll < window.innerHeight) {
+                heroContent.style.transform = `translateY(${scroll * 0.3}px)`;
+            }
+        });
+
+        // 6. Testimonial Slider
+        let currentSlide = 0;
+        const track = document.getElementById('testiTrack');
+        const dots = document.querySelectorAll('.dot');
+
+        function goToSlide(n) {
+            currentSlide = n;
+            track.style.transform = `translateX(-${n * 100}%)`;
+            dots.forEach(dot => dot.classList.remove('active'));
+            dots[n].classList.add('active');
+        }
+
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % dots.length;
+            goToSlide(currentSlide);
+        }, 6000);
+    </script>
+</body>
+
+</html>
